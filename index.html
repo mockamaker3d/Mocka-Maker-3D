@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MockaMaker3D · Colección Navidad 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, #e11d48 0%, #f97316 50%, #0ea5e9 100%);
+      color: #fff;
+      text-align: center;
+      padding: 2.6rem 1rem;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+    }
+    header h1 { font-size: 2rem; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 0.4rem; text-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+    header p { font-size: 1.05rem; font-weight: 500; opacity: 0.96; }
+    .container { max-width: 1080px; margin: 2.2rem auto; padding: 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.6rem; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .img-box {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: #090d16;
+      border-bottom: 3px solid #f97316;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      padding: 4px;
+    }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .nav-btn:hover { background: #0ea5e9; color: #0f172a; transform: translateY(-50%) scale(1.06); }
+    .prev-btn { left: 10px; }
+    .next-btn { right: 10px; }
+    .card-body { padding: 1.3rem; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-size: 1.2rem; font-weight: 800; color: #ffffff; margin-bottom: 0.35rem; }
+    .card-desc { font-size: 0.92rem; color: #cbd5e1; margin-bottom: 1.1rem; flex: 1; }
+    .price {
+      display: inline-block;
+      align-self: flex-start;
+      background: linear-gradient(90deg, #facc15, #f97316);
+      color: #0f172a;
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      display: block;
+      text-align: center;
+      background: #22c55e;
+      color: #052e16;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 0.8rem;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+    .btn:hover { background: #4ade80; }
+    .custom-box {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      border: 1px solid #6366f1;
+      border-radius: 16px;
+      padding: 1.7rem;
+      margin-top: 2.5rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .custom-box h3 { font-size: 1.3rem; color: #facc15; }
+    .btn-secondary {
+      max-width: 300px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #0f172a;
+    }
+    .btn-secondary:hover { background: linear-gradient(90deg, #7dd3fc, #a5b4fc); }
+    footer { text-align: center; padding: 2rem 1rem; font-size: 0.88rem; color: #94a3b8; }
+    footer a { color: #38bdf8; text-decoration: none; font-weight: 700; }
+
+    /* Visor modal al pinchar la foto */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-content {
+      position: relative;
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .lightbox-caption {
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      text-align: center;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: #1e293b;
+      color: #fff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-close:hover { background: #e11d48; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MockaMaker3D</h1>
+    <p>Figuras tejidas y decoraciones impresas en 3D · Colores vivos y entregas a pedido</p>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+
+      <!-- PRODUCTO 1: SET NAVIDEÑO -->
+      <div class="card">
+        <div class="img-box">
+          <img id="img-set" src="set-navidad.jpg" alt="Set Centro de Mesa Navideño 3D" onclick="abrirZoom(this)">
+          <button type="button" class="nav-btn prev-btn" onclick="moverFoto('img-set', -1)" aria-label="Foto anterior">‹</button>
+          <button type="button" class="nav-btn next-btn" onclick="moverFoto('img-set', 1)" aria-label="Siguiente foto">›</button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Set Centro de Mesa Navideño</div>
+          <p class="card-desc">Incluye bandeja ovalada acanalada, arbolito tejido con estrella, muñeco de nieve y 2 copos. Disponible en distintos colores.</p>
+          <div class="price">$7.500</div>
+          <a class="btn" href="https://wa.me/56952596475?text=Hola%2C%20me%20interesa%20el%20Set%20Centro%20de%20Mesa%20Navide%C3%B1o%20(%247.500)" target="_blank">Pedir por WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- PRODUCTO 2: CACHORRO -->
+      <div class="card">
+        <div class="img-box">
+          <img id="img-cachorro" src="cachorro.jpg" alt="Cachorro Navideño Tejido 3D" onclick="abrirZoom(this)">
+          <button type="button" class="nav-btn prev-btn" onclick="moverFoto('img-cachorro', -1)" aria-label="Foto anterior">‹</button>
+          <button type="button" class="nav-btn next-btn" onclick="moverFoto('img-cachorro', 1)" aria-label="Siguiente foto">›</button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Cachorro Navideño Tejido</div>
+          <p class="card-desc">Figura de 7,5 cm con gorrito navideño. Ideal para escritorio, repisa o regalo. Varios colores a pedido.</p>
+          <div class="price">$3.500</div>
+          <a class="btn" href="https://wa.me/56952596475?text=Hola%2C%20me%20interesa%20el%20Cachorro%20Navide%C3%B1o%20Tejido%20(%243.500)" target="_blank">Pedir por WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- PRODUCTO 3: FIGURAS SUELTAS -->
+      <div class="card">
+        <div class="img-box">
+          <img id="img-figuras" src="figuras-sueltas.jpg" alt="Figura Navideña Suelta 3D" onclick="abrirZoom(this)">
+          <button type="button" class="nav-btn prev-btn" onclick="moverFoto('img-figuras', -1)" aria-label="Foto anterior">‹</button>
+          <button type="button" class="nav-btn next-btn" onclick="moverFoto('img-figuras', 1)" aria-label="Siguiente foto">›</button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Figura Navideña Suelta</div>
+          <p class="card-desc">Elige entre Muñeco de Nieve tejido o Arbolito navideño con estrella. Colores a elección.</p>
+          <div class="price">$3.500 c/u</div>
+          <a class="btn" href="https://wa.me/56952596475?text=Hola%2C%20me%20interesa%20una%20Figura%20Navide%C3%B1a%20Suelta%20(%243.500%20c%2Fu)" target="_blank">Pedir por WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- PRODUCTO 4: ESFERA NAVIDEÑA PERSONALIZADA -->
+      <div class="card">
+        <div class="img-box">
+          <img id="img-esfera" src="esfera-personalizada.jpg" alt="Esfera Navideña Personalizada 3D" onclick="abrirZoom(this)">
+          <button type="button" class="nav-btn prev-btn" onclick="moverFoto('img-esfera', -1)" aria-label="Foto anterior">‹</button>
+          <button type="button" class="nav-btn next-btn" onclick="moverFoto('img-esfera', 1)" aria-label="Siguiente foto">›</button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Esfera Navideña Personalizada</div>
+          <p class="card-desc">Adorno para árbol impreso en 3D con nombre o detalle a elección. Disponible en varios colores.</p>
+          <div class="price">$2.000</div>
+          <a class="btn" href="https://wa.me/56952596475?text=Hola%2C%20me%20interesa%20una%20Esfera%20Navide%C3%B1a%20Personalizada%20(%243.500)" target="_blank">Pedir por WhatsApp</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="custom-box">
+      <h3>¿Buscas otra figura o pieza a medida?</h3>
+      <p style="margin: 0.5rem 0 1.1rem; color: #e2e8f0;">Imprimimos regalos personalizados, soportes y repuestos en 3D.</p>
+      <a class="btn btn-secondary" href="https://wa.me/56952596475?text=Hola%2C%20quiero%20cotizar%20una%20impresi%C3%B3n%203D%20personalizada" target="_blank">Cotizar por WhatsApp</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>MockaMaker3D · <a href="https://vmsoportetutorias.github.io/vm.soporteytutorias/">VM Soporte & Tutorías</a></p>
+  </footer>
+
+  <!-- Visor ampliado -->
+  <div id="lightbox" class="lightbox" onclick="cerrarZoom(event)">
+    <button type="button" class="lightbox-close" onclick="cerrarZoom(event)" aria-label="Cerrar">×</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    const galerias = {
+      "img-set": ["set-navidad.jpg", "set-navidad-2.jpg"],
+      "img-cachorro": ["cachorro.jpg", "cachorro-negro.jpg"],
+      "img-figuras": ["figuras-sueltas.jpg", "arbolito.jpg"],
+      "img-esfera": ["esfera-personalizada.jpg", "esfera-2.jpg"]
+    };
+
+    const indices = {
+      "img-set": 0,
+      "img-cachorro": 0,
+      "img-figuras": 0,
+      "img-esfera": 0
+    };
+
+    function moverFoto(id, direccion) {
+      const img = document.getElementById(id);
+      const lista = galerias[id];
+      if (!img || !lista || lista.length <= 1) return;
+
+      const total = lista.length;
+      const siguienteIdx = (indices[id] + direccion + total) % total;
+      const candidata = lista[siguienteIdx];
+
+      const tester = new Image();
+      tester.onload = () => {
+        indices[id] = siguienteIdx;
+        img.src = candidata;
+      };
+      tester.src = candidata;
+    }
+
+    function abrirZoom(imgElement) {
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightbox-img");
+      const lbCap = document.getElementById("lightbox-caption");
+      lbImg.src = imgElement.src;
+      lbCap.textContent = imgElement.alt || "";
+      lightbox.classList.add("open");
+    }
+
+    function cerrarZoom(event) {
+      const lightbox = document.getElementById("lightbox");
+      if (event.target === lightbox || event.target.classList.contains("lightbox-close")) {
+        lightbox.classList.remove("open");
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("lightbox").classList.remove("open");
+      }
+    });
+  </script>
+
+</body>
+</html>
