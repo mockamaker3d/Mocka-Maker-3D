@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENCHUFE 3D — Calculadora de Costos y Precios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    /* Estilo limpio para inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast de notificación flotante (reemplazo seguro de alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-2.5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/30 text-sm font-medium">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toast-message">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <!-- Icono boquilla 3D / enchufe -->
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 2h10v4h2v3l-4 5v4h-2v4h-2v-4H9v-4L5 9V6h2V2zm2 2v2h6V4H9zm-2 4v.3l3.6 4.5h2.8L17 8.3V8H7z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">ENCHUFE <span class="text-emerald-400">3D</span></h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Ender-3 V3 KE</span>
+          </div>
+          <p class="text-xs text-slate-400">Calculadora de costos, márgenes y recuperación (CLP)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-settings" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span>Tarifas Taller</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Panel colapsable de Configuración de Tarifas del Taller -->
+    <section id="settings-panel" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-800">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Parámetros Base del Taller (Guardado automático)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Define tus costos fijos una vez; cada cálculo usará estas tarifas.</p>
+        </div>
+        <button id="btn-reset-settings" type="button" class="self-start sm:self-auto text-xs text-slate-400 hover:text-amber-400 underline underline-offset-4 transition">
+          Restaurar valores por defecto
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Valor rollo 1 kg -->
+        <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
+          <label for="cfg-spool-price" class="block text-xs font-medium text-slate-300 mb-1">Rollo Filamento 1 kg (CLP)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
+            <input id="cfg-spool-price" type="number" min="0" step="500" value="21000" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p class="text-[11px] text-emerald-400 mt-1.5 font-medium">Costo por gramo: <span id="display-cost-per-gram">$21/g</span></p>
+        </div>
+
+        <!-- Hora máquina -->
+        <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
+          <label for="cfg-machine-rate" class="block text-xs font-medium text-slate-300 mb-1">Hora Máquina + Luz (CLP/h)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
+            <input id="cfg-machine-rate" type="number" min="0" step="50" value="500" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Electricidad, boquillas y placa PEI</p>
+        </div>
+
+        <!-- Mano de obra -->
+        <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
+          <label for="cfg-labor-rate" class="block text-xs font-medium text-slate-300 mb-1">Limpieza / Armado (CLP/h)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">$</span>
+            <input id="cfg-labor-rate" type="number" min="0" step="500" value="3000" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-7 pr-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Quitar soportes, lijar o pegar</p>
+        </div>
+
+        <!-- Multiplicador -->
+        <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1">
+            <label for="cfg-multiplier" class="block text-xs font-medium text-slate-300">Multiplicador Venta</label>
+            <span id="display-multiplier-badge" class="text-xs font-bold text-emerald-400">2.0x</span>
+          </div>
+          <input id="cfg-multiplier" type="number" min="1" max="10" step="0.1" value="2.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          <div class="flex gap-1 mt-2">
+            <button type="button" data-mult="1.8" class="mult-preset flex-1 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">1.8x</button>
+            <button type="button" data-mult="2.0" class="mult-preset flex-1 py-1 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">2.0x</button>
+            <button type="button" data-mult="2.5" class="mult-preset flex-1 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">2.5x</button>
+            <button type="button" data-mult="3.0" class="mult-preset flex-1 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">3.0x</button>
+          </div>
+        </div>
+
+        <!-- Redondeo -->
+        <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
+          <label for="cfg-rounding" class="block text-xs font-medium text-slate-300 mb-1">Redondeo Precio Final</label>
+          <select id="cfg-rounding" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
+            <option value="500" selected>Al $500 superior (ej: $6.000)</option>
+            <option value="100">A la centena (ej: $5.800)</option>
+            <option value="1000">Al mil superior (ej: $6.000)</option>
+            <option value="1">Sin redondeo exacto</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1.5">Facilita precios redondos al cliente</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid principal: Izquierda (Proyecto y piezas) / Derecha (Resultados y WhatsApp) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Columna Izquierda (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Presets rápidos del taller -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Carga rápida (Presets del taller)</span>
+            <button id="btn-clear-project" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition">Limpiar todo</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-preset="golden" class="preset-btn text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 transition group">
+              <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition">Perrito Golden 8 cm</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">30 g · 2h 58m · 1 pieza</div>
+            </button>
+            <button type="button" data-preset="kit" class="preset-btn text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 transition group">
+              <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition">Kit Golden + Bonsái 12cm</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">217 g · 12h 17m · 4 placas</div>
+            </button>
+            <button type="button" data-preset="keychain" class="preset-btn text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 transition group">
+              <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition">Llavero Regalo Egreso</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">18 g · 0h 40m · +$200 argolla</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos del Proyecto y Lista de Piezas / Placas -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
+          <div>
+            <label for="project-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre del Producto o Kit</label>
+            <input id="project-name" type="text" placeholder="Ej: Set Golden + Bonsái + Bandeja" value="Kit Completo: Golden + Bonsái 12 cm + Bandeja" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm sm:text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Piezas / Placas del Laminador</h3>
+              <p class="text-xs text-slate-400">Ingresa los gramos y tiempo que marca Creality Print por placa.</p>
+            </div>
+            <button id="btn-add-part" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+              </svg>
+              <span>Agregar pieza</span>
+            </button>
+          </div>
+
+          <!-- Contenedor dinámico de piezas -->
+          <div id="parts-container" class="space-y-3"></div>
+        </div>
+
+      </div>
+
+      <!-- Columna Derecha (5 cols): Resumen Financiero, Precio Venta y WhatsApp -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+
+        <!-- Tarjeta Principal de Resultados -->
+        <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Resultado en Tiempo Real</span>
+              <h2 class="text-base font-bold text-white mt-0.5">Estructura de Costos y Precio</h2>
+            </div>
+            <div class="text-right text-xs text-slate-400">
+              <div>Total: <strong id="summary-total-grams" class="text-slate-200">0 g</strong></div>
+              <div>Máquina: <strong id="summary-total-time" class="text-slate-200">0h 0m</strong></div>
+            </div>
+          </div>
+
+          <!-- Desglose numérico -->
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                Filamento / Material
+              </span>
+              <span id="cost-material" class="font-semibold text-white">$0</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                Máquina + Luz + Desgaste
+              </span>
+              <span id="cost-machine" class="font-semibold text-white">$0</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                Limpieza y Armado
+              </span>
+              <span id="cost-labor" class="font-semibold text-white">$0</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                Insumos Extras (argollas, cajas, etc.)
+              </span>
+              <span id="cost-extras" class="font-semibold text-white">$0</span>
+            </div>
+          </div>
+
+          <!-- Piso mínimo sin pérdida -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-300">Costo Total Real (Piso mínimo)</div>
+              <div class="text-[11px] text-slate-500">Nunca vendas bajo este monto</div>
+            </div>
+            <div id="cost-total-real" class="text-lg font-extrabold text-amber-300">$0</div>
+          </div>
+
+          <!-- Precio Sugerido Destacado -->
+          <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Precio Venta Sugerido</span>
+                <div class="text-[11px] text-emerald-200/70">Redondeado para cliente final</div>
+              </div>
+              <div id="price-suggested" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">$0</div>
+            </div>
+
+            <!-- Barra visual proporcional Costo vs Ganancia -->
+            <div class="space-y-1.5 pt-1">
+              <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden flex p-0.5 border border-slate-800">
+                <div id="bar-cost" class="bg-amber-400 h-full rounded-l-full transition-all duration-300" style="width: 50%"></div>
+                <div id="bar-profit" class="bg-emerald-400 h-full rounded-r-full transition-all duration-300" style="width: 50%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-amber-300 font-medium">Costo: <strong id="pct-cost">50%</strong></span>
+                <span class="text-emerald-300 font-semibold">Ganancia Neta: <strong id="net-profit">$0</strong> (<span id="pct-profit">50%</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acciones rápidas: WhatsApp y Guardar en Catálogo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="btn-copy-whatsapp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+              </svg>
+              <span>Copiar para WhatsApp</span>
+            </button>
+
+            <button id="btn-save-catalog" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+              </svg>
+              <span>Guardar en Catálogo</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sección Inferior: Meta de Recuperación de Inversión + Catálogo Guardado -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Simulador de Recuperación de Inversión (7 cols) -->
+      <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+              </svg>
+              Meta de Recuperación de Inversión
+            </h2>
+            <p class="text-xs text-slate-400">Calcula cuántas ventas de este producto necesitas para recuperar el 100% de tu equipo.</p>
+          </div>
+          <span id="roi-progress-badge" class="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            16,3% recuperado
+          </span>
+        </div>
+
+        <!-- Inputs editables de inversión -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+            <label for="roi-total-investment" class="block text-[11px] font-medium text-slate-400 mb-1">Inversión Total (CLP)</label>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+              <input id="roi-total-investment" type="number" min="0" step="1000" value="405000" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-6 pr-2.5 py-1.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+            <label for="roi-recovered" class="block text-[11px] font-medium text-slate-400 mb-1">Ya Recuperado (CLP)</label>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+              <input id="roi-recovered" type="number" min="0" step="1000" value="66000" class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-6 pr-2.5 py-1.5 text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-center">
+            <span class="text-[11px] font-medium text-slate-400">Saldo por Recuperar</span>
+            <span id="roi-remaining" class="text-lg font-extrabold text-white mt-0.5">$339.000</span>
+          </div>
+        </div>
+
+        <!-- Barra de progreso inversión -->
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div id="roi-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300" style="width: 16.3%"></div>
+        </div>
+
+        <!-- Proyección con el producto actual -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs text-slate-400">Unidades necesarias (usando ganancia neta)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 mt-0.5"><span id="roi-units-needed">0</span> <span class="text-sm font-semibold text-slate-300">unidades/kits</span></div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Dejando libre el costo de filamento y luz</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Horas totales de impresora requeridas</div>
+            <div class="text-2xl font-extrabold text-white mt-0.5"><span id="roi-hours-needed">0</span> <span class="text-sm font-semibold text-slate-300">horas</span></div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Equivale a ~<span id="roi-days-needed">0</span> días (imprimiendo 8h/día)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catálogo / Historial Local (5 cols) -->
+      <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">Catálogo Guardado</h2>
+              <p class="text-xs text-slate-400">Tus productos cotizados en este navegador.</p>
+            </div>
+            <span id="catalog-count" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-300">0</span>
+          </div>
+
+          <div id="catalog-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // ESTADO Y CONFIGURACIÓN INICIAL (localStorage)
+    // ==========================================
+    const STORAGE_KEYS = {
+      SETTINGS: 'enchufe3d_settings_v1',
+      ROI: 'enchufe3d_roi_v1',
+      CATALOG: 'enchufe3d_catalog_v1'
+    };
+
+    const DEFAULT_SETTINGS = {
+      spoolPrice: 21000,
+      machineRate: 500,
+      laborRate: 3000,
+      multiplier: 2.0,
+      rounding: 500
+    };
+
+    const DEFAULT_ROI = {
+      totalInvestment: 405000,
+      recovered: 66000
+    };
+
+    // Presets reales del taller ENCHUFE
+    const PRESETS = {
+      golden: {
+        name: 'Perrito Golden Retriever 8 cm',
+        parts: [
+          { id: 1, name: 'Perrito Golden (Placa 01)', grams: 30, hours: 2, minutes: 58, laborMinutes: 15, extraCost: 0 }
+        ]
+      },
+      kit: {
+        name: 'Kit Completo: Golden 8 cm + Bonsái 12 cm + Bandeja',
+        parts: [
+          { id: 1, name: 'Perrito Golden 8 cm', grams: 30, hours: 2, minutes: 58, laborMinutes: 15, extraCost: 0 },
+          { id: 2, name: 'Tronco Bonsái (150%)', grams: 43, hours: 2, minutes: 45, laborMinutes: 5, extraCost: 0 },
+          { id: 3, name: 'Hojas Bonsái (12 cm)', grams: 108, hours: 5, minutes: 2, laborMinutes: 15, extraCost: 0 },
+          { id: 4, name: 'Bandeja / Base', grams: 36, hours: 1, minutes: 32, laborMinutes: 5, extraCost: 0 }
+        ]
+      },
+      keychain: {
+        name: 'Llavero Personalizado Regalo Egreso',
+        parts: [
+          { id: 1, name: 'Llavero Escolar 2 Colores', grams: 18, hours: 0, minutes: 40, laborMinutes: 5, extraCost: 200 }
+        ]
+      }
+    };
+
+    let settings = loadJSON(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    let roi = loadJSON(STORAGE_KEYS.ROI, DEFAULT_ROI);
+    let catalog = loadJSON(STORAGE_KEYS.CATALOG, []);
+    let currentProject = JSON.parse(JSON.stringify(PRESETS.kit));
+
+    // ==========================================
+    // UTILIDADES DE FORMATO Y PERSISTENCIA
+    // ==========================================
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function formatCLP(amount) {
+      const rounded = Math.round(amount || 0);
+      return '$' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function roundUpToStep(value, step) {
+      if (step <= 1) return Math.round(value);
+      return Math.ceil(value / step) * step;
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2600);
+    }
+
+    // ==========================================
+    // RENDERIZADO DE PIEZAS / PLACAS
+    // ==========================================
+    function renderParts() {
+      const container = document.getElementById('parts-container');
+      container.innerHTML = '';
+
+      currentProject.parts.forEach((part, index) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3 transition hover:border-slate-700';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="w-6 h-6 rounded-lg bg-slate-800 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">${index + 1}</span>
+              <input type="text" data-field="name" data-idx="${index}" value="${escapeHtml(part.name)}" placeholder="Nombre pieza o placa"
+                class="w-full bg-transparent border-b border-slate-800 focus:border-emerald-500 text-sm font-semibold text-white py-1 focus:outline-none" />
+            </div>
+            ${currentProject.parts.length > 1 ? `
+              <button type="button" data-remove="${index}" title="Eliminar pieza" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-900 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Gramos (g)</label>
+              <input type="number" min="0" step="0.1" data-field="grams" data-idx="${index}" value="${part.grams}"
+                class="w-full bg-slate-900 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Horas imp.</label>
+              <input type="number" min="0" step="1" data-field="hours" data-idx="${index}" value="${part.hours}"
+                class="w-full bg-slate-900 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Minutos imp.</label>
+              <input type="number" min="0" max="59" step="1" data-field="minutes" data-idx="${index}" value="${part.minutes}"
+                class="w-full bg-slate-900 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Limpieza (min)</label>
+              <input type="number" min="0" step="1" data-field="laborMinutes" data-idx="${index}" value="${part.laborMinutes}"
+                class="w-full bg-slate-900 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[11px] text-slate-400 mb-1">Extras ($ CLP)</label>
+              <input type="number" min="0" step="50" data-field="extraCost" data-idx="${index}" value="${part.extraCost}"
+                class="w-full bg-slate-900 border border-slate-700/90 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Listeners de inputs por pieza
+      container.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.field;
+          if (field === 'name') {
+            currentProject.parts[idx].name = e.target.value;
+          } else {
+            currentProject.parts[idx][field] = Math.max(0, parseFloat(e.target.value) || 0);
+            recalculateAll();
+          }
+        });
+      });
+
+      // Listeners de eliminar pieza
+      container.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.remove, 10);
+          currentProject.parts.splice(idx, 1);
+          renderParts();
+          recalculateAll();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // CÁLCULO FINANCIERO Y ACTUALIZACIÓN UI
+    // ==========================================
+    function getTotals() {
+      const costPerGram = (settings.spoolPrice || 0) / 1000;
+      let totalGrams = 0;
+      let totalPrintMinutes = 0;
+      let totalLaborMinutes = 0;
+      let totalExtras = 0;
+
+      currentProject.parts.forEach(p => {
+        totalGrams += Number(p.grams) || 0;
+        totalPrintMinutes += ((Number(p.hours) || 0) * 60) + (Number(p.minutes) || 0);
+        totalLaborMinutes += Number(p.laborMinutes) || 0;
+        totalExtras += Number(p.extraCost) || 0;
+      });
+
+      const totalPrintHours = totalPrintMinutes / 60;
+      const totalLaborHours = totalLaborMinutes / 60;
+
+      const materialCost = totalGrams * costPerGram;
+      const machineCost = totalPrintHours * (settings.machineRate || 0);
+      const laborCost = totalLaborHours * (settings.laborRate || 0);
+      const totalRealCost = materialCost + machineCost + laborCost + totalExtras;
+
+      const rawPrice = totalRealCost * (settings.multiplier || 1);
+      const suggestedPrice = roundUpToStep(rawPrice, settings.rounding || 1);
+      const netProfit = Math.max(0, suggestedPrice - totalRealCost);
+
+      const costPct = suggestedPrice > 0 ? Math.min(100, Math.round((totalRealCost / suggestedPrice) * 100)) : 0;
+      const profitPct = suggestedPrice > 0 ? Math.max(0, 100 - costPct) : 0;
+
+      return {
+        costPerGram,
+        totalGrams,
+        totalPrintMinutes,
+        totalPrintHours,
+        materialCost,
+        machineCost,
+        laborCost,
+        totalExtras,
+        totalRealCost,
+        suggestedPrice,
+        netProfit,
+        costPct,
+        profitPct
+      };
+    }
+
+    function recalculateAll() {
+      const t = getTotals();
+
+      // Actualizar indicador de costo por gramo y badge multiplicador
+      document.getElementById('display-cost-per-gram').textContent = `$${t.costPerGram.toFixed(1).replace('.0', '')}/g`;
+      document.getElementById('display-multiplier-badge').textContent = `${Number(settings.multiplier).toFixed(1)}x`;
+
+      // Resumen superior tarjeta derecha
+      const h = Math.floor(t.totalPrintMinutes / 60);
+      const m = Math.round(t.totalPrintMinutes % 60);
+      document.getElementById('summary-total-grams').textContent = `${Math.round(t.totalGrams * 10) / 10} g`;
+      document.getElementById('summary-total-time').textContent = `${h}h ${m}m`;
+
+      // Desglose de costos
+      document.getElementById('cost-material').textContent = formatCLP(t.materialCost);
+      document.getElementById('cost-machine').textContent = formatCLP(t.machineCost);
+      document.getElementById('cost-labor').textContent = formatCLP(t.laborCost);
+      document.getElementById('cost-extras').textContent = formatCLP(t.totalExtras);
+      document.getElementById('cost-total-real').textContent = formatCLP(t.totalRealCost);
+
+      // Precio sugerido y barra visual
+      document.getElementById('price-suggested').textContent = formatCLP(t.suggestedPrice);
+      document.getElementById('net-profit').textContent = formatCLP(t.netProfit);
+      document.getElementById('pct-cost').textContent = `${t.costPct}%`;
+      document.getElementById('pct-profit').textContent = `${t.profitPct}%`;
+      document.getElementById('bar-cost').style.width = `${t.costPct}%`;
+      document.getElementById('bar-profit').style.width = `${t.profitPct}%`;
+
+      // Actualizar Meta de Recuperación de Inversión (ROI)
+      updateROI(t);
+    }
+
+    function updateROI(totals) {
+      const totalInv = Math.max(0, Number(roi.totalInvestment) || 0);
+      const rec = Math.max(0, Number(roi.recovered) || 0);
+      const remaining = Math.max(0, totalInv - rec);
+      const pct = totalInv > 0 ? Math.min(100, (rec / totalInv) * 100) : 100;
+
+      document.getElementById('roi-remaining').textContent = formatCLP(remaining);
+      document.getElementById('roi-progress-badge').textContent = `${pct.toFixed(1).replace('.', ',')}% recuperado`;
+      document.getElementById('roi-progress-bar').style.width = `${pct}%`;
+
+      if (remaining === 0) {
+        document.getElementById('roi-units-needed').textContent = '0';
+        document.getElementById('roi-hours-needed').textContent = '0';
+        document.getElementById('roi-days-needed').textContent = '0';
+        return;
+      }
+
+      if (totals.netProfit > 0) {
+        const unitsNeeded = Math.ceil(remaining / totals.netProfit);
+        const totalHoursNeeded = Math.ceil(unitsNeeded * totals.totalPrintHours);
+        const daysAt8h = Math.ceil(totalHoursNeeded / 8);
+
+        document.getElementById('roi-units-needed').textContent = unitsNeeded;
+        document.getElementById('roi-hours-needed').textContent = totalHoursNeeded;
+        document.getElementById('roi-days-needed').textContent = daysAt8h;
+      } else {
+        document.getElementById('roi-units-needed').textContent = '∞';
+        document.getElementById('roi-hours-needed').textContent = '—';
+        document.getElementById('roi-days-needed').textContent = '—';
+      }
+    }
+
+    // ==========================================
+    // CATÁLOGO LOCAL (GUARDAR / CARGAR / BORRAR)
+    // ==========================================
+    function renderCatalog() {
+      const listEl = document.getElementById('catalog-list');
+      const countEl = document.getElementById('catalog-count');
+      countEl.textContent = catalog.length;
+
+      if (catalog.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 border border-dashed border-slate-800 rounded-xl text-xs text-slate-500">
+            Aún no has guardado productos.<br/>Usa <strong>"Guardar en Catálogo"</strong> para armar tu lista de precios.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      catalog.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 hover:border-slate-700 transition';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">
+              Costo: <span class="text-amber-300">${formatCLP(item.cost)}</span> · Venta: <strong class="text-emerald-400">${formatCLP(item.price)}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-load-cat="${idx}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-200 transition">
+              Cargar
+            </button>
+            <button type="button" data-del-cat="${idx}" title="Eliminar" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll('[data-load-cat]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.loadCat, 10);
+          const item = catalog[idx];
+          if (item && item.project) {
+            currentProject = JSON.parse(JSON.stringify(item.project));
+            document.getElementById('project-name').value = currentProject.name;
+            renderParts();
+            recalculateAll();
+            showToast(`Cargado: ${currentProject.name}`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-cat]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.delCat, 10);
+          catalog.splice(idx, 1);
+          try {
+            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+          } catch (err) {}
+          renderCatalog();
+          showToast('Producto eliminado del catálogo');
+        });
+      });
+    }
+
+    // ==========================================
+    // COPIAR COTIZACIÓN WHATSAPP (document.execCommand fallback)
+    // ==========================================
+    function copyTextSafe(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Cotización copiada para WhatsApp!');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN Y EVENTOS GLOBALES
+    // ==========================================
+    function syncSettingsInputs() {
+      document.getElementById('cfg-spool-price').value = settings.spoolPrice;
+      document.getElementById('cfg-machine-rate').value = settings.machineRate;
+      document.getElementById('cfg-labor-rate').value = settings.laborRate;
+      document.getElementById('cfg-multiplier').value = settings.multiplier;
+      document.getElementById('cfg-rounding').value = settings.rounding;
+
+      document.getElementById('roi-total-investment').value = roi.totalInvestment;
+      document.getElementById('roi-recovered').value = roi.recovered;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncSettingsInputs();
+      renderParts();
+      recalculateAll();
+      renderCatalog();
+
+      // Toggle panel de tarifas
+      document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+        const panel = document.getElementById('settings-panel');
+        panel.classList.toggle('hidden');
+      });
+
+      // Restaurar tarifas por defecto
+      document.getElementById('btn-reset-settings').addEventListener('click', () => {
+        settings = { ...DEFAULT_SETTINGS };
+        saveJSON(STORAGE_KEYS.SETTINGS, settings);
+        syncSettingsInputs();
+        recalculateAll();
+        showToast('Tarifas restauradas por defecto');
+      });
+
+      // Escuchar cambios en configuración
+      const bindSetting = (id, key, isFloat = false) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const val = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+          settings[key] = isNaN(val) ? 0 : val;
+          saveJSON(STORAGE_KEYS.SETTINGS, settings);
+          recalculateAll();
+        });
+      };
+
+      bindSetting('cfg-spool-price', 'spoolPrice');
+      bindSetting('cfg-machine-rate', 'machineRate');
+      bindSetting('cfg-labor-rate', 'laborRate');
+      bindSetting('cfg-multiplier', 'multiplier', true);
+      bindSetting('cfg-rounding', 'rounding');
+
+      // Botones rápidos de multiplicador
+      document.querySelectorAll('.mult-preset').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const mult = parseFloat(e.currentTarget.dataset.mult);
+          settings.multiplier = mult;
+          document.getElementById('cfg-multiplier').value = mult;
+          saveJSON(STORAGE_KEYS.SETTINGS, settings);
+          recalculateAll();
+        });
+      });
+
+      // Nombre del proyecto
+      document.getElementById('project-name').addEventListener('input', (e) => {
+        currentProject.name = e.target.value;
+      });
+
+      // Agregar nueva pieza
+      document.getElementById('btn-add-part').addEventListener('click', () => {
+        currentProject.parts.push({
+          id: Date.now(),
+          name: `Placa ${currentProject.parts.length + 1}`,
+          grams: 20,
+          hours: 1,
+          minutes: 0,
+          laborMinutes: 5,
+          extraCost: 0
+        });
+        renderParts();
+        recalculateAll();
+      });
+
+      // Limpiar proyecto
+      document.getElementById('btn-clear-project').addEventListener('click', () => {
+        currentProject = {
+          name: 'Nuevo Producto 3D',
+          parts: [{ id: Date.now(), name: 'Pieza Principal', grams: 0, hours: 0, minutes: 0, laborMinutes: 0, extraCost: 0 }]
+        };
+        document.getElementById('project-name').value = currentProject.name;
+        renderParts();
+        recalculateAll();
+      });
+
+      // Presets rápidos
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const key = e.currentTarget.dataset.preset;
+          if (PRESETS[key]) {
+            currentProject = JSON.parse(JSON.stringify(PRESETS[key]));
+            document.getElementById('project-name').value = currentProject.name;
+            renderParts();
+            recalculateAll();
+            showToast(`Preset cargado: ${currentProject.name}`);
+          }
+        });
+      });
+
+      // ROI inputs
+      document.getElementById('roi-total-investment').addEventListener('input', (e) => {
+        roi.totalInvestment = Math.max(0, parseInt(e.target.value, 10) || 0);
+        saveJSON(STORAGE_KEYS.ROI, roi);
+        recalculateAll();
+      });
+
+      document.getElementById('roi-recovered').addEventListener('input', (e) => {
+        roi.recovered = Math.max(0, parseInt(e.target.value, 10) || 0);
+        saveJSON(STORAGE_KEYS.ROI, roi);
+        recalculateAll();
+      });
+
+      // Copiar cotización WhatsApp
+      document.getElementById('btn-copy-whatsapp').addEventListener('click', () => {
+        const t = getTotals();
+        const title = (document.getElementById('project-name').value || 'Producto Impreso en 3D').trim();
+        const h = Math.floor(t.totalPrintMinutes / 60);
+        const m = Math.round(t.totalPrintMinutes % 60);
+        const timeText = h > 0 ? `${h} h ${m} min` : `${m} min`;
+
+        const lines = [
+          `✨ *ENCHUFE 3D — Cotización* ✨`,
+          ``,
+          `📦 *Producto:* ${title}`,
+          `🛠️ *Fabricación:* Impresión 3D personalizada (acabado limpio y listo para entrega)`,
+          `⏱️ *Tiempo estimado de producción:* ~${timeText}`,
+          `💰 *Valor total:* *${formatCLP(t.suggestedPrice)}*`,
+          ``,
+          `¿Te gustaría que lo agendemos para producción? 😊`
+        ];
+
+        copyTextSafe(lines.join('\n'));
+      });
+
+      // Guardar en catálogo local
+      document.getElementById('btn-save-catalog').addEventListener('click', () => {
+        const t = getTotals();
+        const name = (document.getElementById('project-name').value || 'Producto sin nombre').trim();
+        currentProject.name = name;
+
+        const entry = {
+          id: Date.now(),
+          name,
+          cost: t.totalRealCost,
+          price: t.suggestedPrice,
+          project: JSON.parse(JSON.stringify(currentProject))
+        };
+
+        catalog.unshift(entry);
+        try {
+          localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
+        } catch (err) {}
+        renderCatalog();
+        showToast('Guardado en tu catálogo local');
+      });
+    });
+  </script>
+</body>
+</html>
