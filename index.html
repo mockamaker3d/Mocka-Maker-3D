@@ -125,8 +125,6 @@
       font-weight: 800;
       padding: 0.8rem;
       border-radius: 10px;
-      border: none;
-      cursor: pointer;
       transition: background 0.2s ease;
     }
     .btn:hover { background: #4ade80; }
@@ -148,53 +146,7 @@
     }
     .btn-secondary:hover { background: linear-gradient(90deg, #7dd3fc, #a5b4fc); }
     footer { text-align: center; padding: 2rem 1rem; font-size: 0.88rem; color: #94a3b8; }
-    footer a, footer button {
-      color: #38bdf8;
-      background: none;
-      border: none;
-      text-decoration: none;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-
-    .admin-panel {
-      display: none;
-      margin-top: 2rem;
-      background: #111827;
-      border: 1px solid #38bdf8;
-      border-radius: 16px;
-      padding: 1.5rem;
-    }
-    .admin-panel.open { display: block; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
-    .field label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.25rem; }
-    .field input, .field textarea {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      padding: 0.6rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-    .admin-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-    .btn-sm { padding: 0.55rem 0.9rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
-    .btn-save { background: #22c55e; color: #052e16; }
-    .btn-ghost { background: #334155; color: #f8fafc; }
-    .btn-danger { background: #e11d48; color: #fff; }
-    .admin-list { margin-top: 1.25rem; display: grid; gap: 0.5rem; }
-    .admin-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      background: #0f172a;
-      padding: 0.65rem 0.9rem;
-      border-radius: 10px;
-      border: 1px solid #1e293b;
-      font-size: 0.9rem;
-    }
+    footer a { color: #38bdf8; text-decoration: none; font-weight: 700; }
 
     .lightbox {
       display: none;
@@ -236,61 +188,12 @@
     <div class="custom-box">
       <h3>¿Buscas otra figura o pieza a medida?</h3>
       <p style="margin: 0.5rem 0 1.1rem; color: #e2e8f0;">Imprimimos regalos personalizados, soportes y repuestos en 3D.</p>
-      <a class="btn btn-secondary" href="https://wa.me/56952596475?text=Hola%2C%20quiero%20cotizar%20una%20impresi%C3%B3n%203D%20personalizada" target="_blank">Cotizar por WhatsApp</a>
+      <a class="btn btn-secondary" href="https://wa.me/56952596475?text=Hola%2C%20quiero%20cotizar%20una%20impresi%C3%B3n%203D%20personalizada" target="_blank" rel="noopener">Cotizar por WhatsApp</a>
     </div>
-
-    <section id="adminPanel" class="admin-panel" aria-label="Gestor de catálogo">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-        <h3 style="color:#38bdf8;">Gestor de productos (guardado local + respaldo JSON)</h3>
-        <button type="button" class="btn-sm btn-ghost" onclick="toggleAdmin(false)">Cerrar</button>
-      </div>
-
-      <form id="productForm" class="admin-grid">
-        <input type="hidden" id="editId">
-        <div class="field">
-          <label for="prodTitle">Título</label>
-          <input id="prodTitle" required placeholder="Ej: Porta-lata Colo-Colo">
-        </div>
-        <div class="field">
-          <label for="prodPrice">Precio texto</label>
-          <input id="prodPrice" required placeholder="Ej: $25.000 o $6.000">
-        </div>
-        <div class="field">
-          <label for="prodCategory">Categoría</label>
-          <input id="prodCategory" value="Drinkware" placeholder="Drinkware, Figuras, Navidad">
-        </div>
-        <div class="field">
-          <label for="prodImages">Fotos (rutas/URLs separadas por coma)</label>
-          <input id="prodImages" placeholder="img/colo-colo-1.jpg, img/colo-colo-2.jpg">
-        </div>
-        <div class="field">
-          <label for="prodFiles">O subir fotos desde el dispositivo</label>
-          <input id="prodFiles" type="file" accept="image/*" multiple>
-        </div>
-        <div class="field" style="grid-column: 1 / -1;">
-          <label for="prodDesc">Descripción</label>
-          <textarea id="prodDesc" rows="2" required placeholder="Material, medidas y colores disponibles"></textarea>
-        </div>
-        <div class="admin-actions" style="grid-column: 1 / -1;">
-          <button type="submit" class="btn-sm btn-save">Guardar producto</button>
-          <button type="button" class="btn-sm btn-ghost" onclick="resetForm()">Limpiar</button>
-          <button type="button" class="btn-sm btn-ghost" onclick="exportCatalogJSON()">Exportar catalog.json</button>
-          <label class="btn-sm btn-ghost" style="cursor:pointer;">
-            Importar JSON <input type="file" accept="application/json" onchange="importCatalogJSON(event)" hidden>
-          </label>
-          <button type="button" class="btn-sm btn-danger" onclick="resetDefaultCatalog()">Restaurar base</button>
-        </div>
-      </form>
-
-      <div id="adminList" class="admin-list"></div>
-    </section>
   </main>
 
   <footer>
-    <p>
-      MockaMaker3D · <a href="https://vmsoportetutorias.github.io/vm.soporteytutorias/">VM Soporte &amp; Tutorías</a> ·
-      <button type="button" onclick="openAdminWithPin()">Administrar catálogo</button>
-    </p>
+    <p>MockaMaker3D · <a href="https://vmsoportetutorias.github.io/vm.soporteytutorias/">VM Soporte &amp; Tutorías</a></p>
   </footer>
 
   <div id="lightbox" class="lightbox" onclick="cerrarZoom(event)">
@@ -303,16 +206,13 @@
 
   <script>
     const WHATSAPP_PHONE = "56952596475";
-    const ADMIN_PIN = "mocka3d";
-    const STORAGE_KEY = "mockamaker3d_catalog_v2";
-
     const DEFAULT_PRODUCTS = [
       {
         id: "cetro-sailor-moon",
         title: "Cetro de Sailor Moon",
         category: "Figuras",
         desc: "Réplica impresa en 3D con detalles por piezas y acabado listo para exhibición o cosplay.",
-        price: "$20.000",
+        price: "$25.000",
         images: ["img/cetro-sailor-moon-1.jpg"]
       },
       {
@@ -375,42 +275,21 @@
     let searchQuery = "";
     const slideIndex = {};
 
-    function loadLocalProducts() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return Array.isArray(saved) && saved.length ? saved : null;
-      } catch {
-        return null;
-      }
-    }
-
     async function initCatalog() {
-      const local = loadLocalProducts();
-      if (local) {
-        products = local;
-      } else {
-        try {
-          const res = await fetch("catalog.json", { cache: "no-store" });
-          if (res.ok) {
-            const json = await res.json();
-            if (Array.isArray(json) && json.length) products = json;
-          }
-        } catch {
-          // Si aún no existe catalog.json en el repo, usa DEFAULT_PRODUCTS
+      try {
+        const res = await fetch("catalog.json", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json) && json.length) products = json;
         }
-        if (!products.length) products = structuredClone(DEFAULT_PRODUCTS);
-      }
+      } catch {}
+      if (!products.length) products = structuredClone(DEFAULT_PRODUCTS);
       renderFilters();
       renderCatalog();
     }
 
-    function saveProducts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-    }
-
     function waUrl(title, price) {
-      const msg = `Hola, me interesa ${title} (${price})`;
-      return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`;
+      return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(`Hola, me interesa ${title} (${price})`)}`;
     }
 
     function renderFilters() {
@@ -458,8 +337,6 @@
           </article>
         `;
       }).join("") || `<p style="color:#94a3b8;">No hay productos que coincidan con la búsqueda.</p>`;
-
-      renderAdminList();
     }
 
     function moverFoto(id, dir) {
@@ -467,128 +344,6 @@
       if (!prod || !prod.images || prod.images.length <= 1) return;
       const total = prod.images.length;
       slideIndex[id] = ((slideIndex[id] || 0) + dir + total) % total;
-      renderCatalog();
-    }
-
-    function openAdminWithPin() {
-      const pin = prompt("Clave de administración:");
-      if (pin === ADMIN_PIN) toggleAdmin(true);
-      else if (pin !== null) alert("Clave incorrecta.");
-    }
-
-    function toggleAdmin(show) {
-      const panel = document.getElementById("adminPanel");
-      panel.classList.toggle("open", show);
-      if (show) panel.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function resetForm() {
-      document.getElementById("productForm").reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("prodCategory").value = "Drinkware";
-    }
-
-    async function filesToDataUrls(fileList) {
-      const files = Array.from(fileList || []);
-      return Promise.all(files.map(file => new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      })));
-    }
-
-    document.getElementById("productForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const manualImgs = document.getElementById("prodImages").value
-        .split(",").map(s => s.trim()).filter(Boolean);
-      const uploadedImgs = await filesToDataUrls(document.getElementById("prodFiles").files);
-      const images = [...manualImgs, ...uploadedImgs];
-
-      const item = {
-        id: editId || `prod-${Date.now()}`,
-        title: document.getElementById("prodTitle").value.trim(),
-        price: document.getElementById("prodPrice").value.trim(),
-        category: document.getElementById("prodCategory").value.trim() || "General",
-        desc: document.getElementById("prodDesc").value.trim(),
-        images: images.length ? images : (products.find(p => p.id === editId)?.images || ["img/batman-portalata-1.jpg"])
-      };
-
-      const idx = products.findIndex(p => p.id === editId);
-      if (idx >= 0) products[idx] = item;
-      else products.unshift(item);
-
-      saveProducts();
-      resetForm();
-      renderFilters();
-      renderCatalog();
-    });
-
-    function editProduct(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("editId").value = p.id;
-      document.getElementById("prodTitle").value = p.title;
-      document.getElementById("prodPrice").value = p.price;
-      document.getElementById("prodCategory").value = p.category || "General";
-      document.getElementById("prodDesc").value = p.desc;
-      document.getElementById("prodImages").value = (p.images || []).filter(src => !src.startsWith("data:")).join(", ");
-    }
-
-    function deleteProduct(id) {
-      if (!confirm("¿Eliminar este producto del catálogo?")) return;
-      products = products.filter(p => p.id !== id);
-      saveProducts();
-      renderFilters();
-      renderCatalog();
-    }
-
-    function renderAdminList() {
-      const list = document.getElementById("adminList");
-      list.innerHTML = products.map(p => `
-        <div class="admin-row">
-          <span><strong>${escapeHtml(p.title)}</strong> · ${escapeHtml(p.price)}</span>
-          <div style="display:flex;gap:0.4rem;">
-            <button type="button" class="btn-sm btn-ghost" onclick="editProduct('${escapeAttr(p.id)}')">Editar</button>
-            <button type="button" class="btn-sm btn-danger" onclick="deleteProduct('${escapeAttr(p.id)}')">Borrar</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function exportCatalogJSON() {
-      const blob = new Blob([JSON.stringify(products, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "catalog.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    function importCatalogJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) throw new Error();
-          products = parsed;
-          saveProducts();
-          renderFilters();
-          renderCatalog();
-        } catch {
-          alert("El archivo JSON no tiene un formato válido.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetDefaultCatalog() {
-      if (!confirm("¿Restaurar el catálogo base con Sailor Moon, Batman, Golden y Navidad?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      products = structuredClone(DEFAULT_PRODUCTS);
-      renderFilters();
       renderCatalog();
     }
 
