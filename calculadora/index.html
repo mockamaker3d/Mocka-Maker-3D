@@ -31,12 +31,10 @@
       background-color: #090d16;
       color: #f1f5f9;
     }
-    /* Estilo limpio para inputs numéricos */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       opacity: 0.6;
     }
-    /* Scrollbar sutil */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -52,9 +50,9 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast de notificación flotante (reemplazo seguro de alert) -->
+  <!-- Toast de notificación flotante -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
-    <div class="flex items-center gap-2.5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/30 text-sm font-medium">
+    <div id="toast-box" class="flex items-center gap-2.5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/30 text-sm font-medium">
       <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
       </svg>
@@ -67,14 +65,13 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <!-- Icono boquilla 3D / enchufe -->
           <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
             <path d="M7 2h10v4h2v3l-4 5v4h-2v4h-2v-4H9v-4L5 9V6h2V2zm2 2v2h6V4H9zm-2 4v.3l3.6 4.5h2.8L17 8.3V8H7z"/>
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">ENCHUFE <span class="text-emerald-400">3D</span></h1>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">MOCKA MAKER <span class="text-emerald-400">3D</span></h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Ender-3 V3 KE</span>
           </div>
           <p class="text-xs text-slate-400">Calculadora de costos, márgenes y recuperación (CLP)</p>
@@ -95,6 +92,11 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
+    <!-- Alerta si el navegador bloquea localStorage -->
+    <div id="storage-warning" class="hidden bg-amber-950/70 border border-amber-500/40 text-amber-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between gap-3">
+      <span>⚠️ Estás abriendo esta página desde un visor privado o local que restringe el guardado automático. Ábrela directamente en <strong>Chrome/Safari</strong> o usa el botón <strong>Exportar respaldo</strong> en el Catálogo.</span>
+    </div>
+
     <!-- Panel colapsable de Configuración de Tarifas del Taller -->
     <section id="settings-panel" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-800">
@@ -111,7 +113,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <!-- Valor rollo 1 kg -->
         <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
           <label for="cfg-spool-price" class="block text-xs font-medium text-slate-300 mb-1">Rollo Filamento 1 kg (CLP)</label>
           <div class="relative">
@@ -121,7 +122,6 @@
           <p class="text-[11px] text-emerald-400 mt-1.5 font-medium">Costo por gramo: <span id="display-cost-per-gram">$21/g</span></p>
         </div>
 
-        <!-- Hora máquina -->
         <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
           <label for="cfg-machine-rate" class="block text-xs font-medium text-slate-300 mb-1">Hora Máquina + Luz (CLP/h)</label>
           <div class="relative">
@@ -131,7 +131,6 @@
           <p class="text-[11px] text-slate-400 mt-1.5">Electricidad, boquillas y placa PEI</p>
         </div>
 
-        <!-- Mano de obra -->
         <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
           <label for="cfg-labor-rate" class="block text-xs font-medium text-slate-300 mb-1">Limpieza / Armado (CLP/h)</label>
           <div class="relative">
@@ -141,7 +140,6 @@
           <p class="text-[11px] text-slate-400 mt-1.5">Quitar soportes, lijar o pegar</p>
         </div>
 
-        <!-- Multiplicador -->
         <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
           <div class="flex items-center justify-between mb-1">
             <label for="cfg-multiplier" class="block text-xs font-medium text-slate-300">Multiplicador Venta</label>
@@ -156,7 +154,6 @@
           </div>
         </div>
 
-        <!-- Redondeo -->
         <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/90">
           <label for="cfg-rounding" class="block text-xs font-medium text-slate-300 mb-1">Redondeo Precio Final</label>
           <select id="cfg-rounding" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500">
@@ -170,13 +167,13 @@
       </div>
     </section>
 
-    <!-- Grid principal: Izquierda (Proyecto y piezas) / Derecha (Resultados y WhatsApp) -->
+    <!-- Grid principal -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- Columna Izquierda (7 cols) -->
       <div class="lg:col-span-7 space-y-6">
 
-        <!-- Presets rápidos del taller -->
+        <!-- Presets rápidos -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Carga rápida (Presets del taller)</span>
@@ -198,17 +195,17 @@
           </div>
         </div>
 
-        <!-- Datos del Proyecto y Lista de Piezas / Placas -->
+        <!-- Datos del Proyecto y Lista de Piezas -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
           <div>
             <label for="project-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Nombre del Producto o Kit</label>
-            <input id="project-name" type="text" placeholder="Ej: Set Golden + Bonsái + Bandeja" value="Kit Completo: Golden + Bonsái 12 cm + Bandeja" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm sm:text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <input id="project-name" type="text" placeholder="Ej: Porta-lata Colo-Colo 473cc" value="Kit Completo: Golden + Bonsái 12 cm + Bandeja" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm sm:text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
           </div>
 
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-sm font-bold text-white">Piezas / Placas del Laminador</h3>
-              <p class="text-xs text-slate-400">Ingresa los gramos y tiempo que marca Creality Print por placa.</p>
+              <p class="text-xs text-slate-400">Se guarda automáticamente mientras editas.</p>
             </div>
             <button id="btn-add-part" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -218,16 +215,14 @@
             </button>
           </div>
 
-          <!-- Contenedor dinámico de piezas -->
           <div id="parts-container" class="space-y-3"></div>
         </div>
 
       </div>
 
-      <!-- Columna Derecha (5 cols): Resumen Financiero, Precio Venta y WhatsApp -->
+      <!-- Columna Derecha (5 cols) -->
       <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
 
-        <!-- Tarjeta Principal de Resultados -->
         <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
             <div>
@@ -240,7 +235,6 @@
             </div>
           </div>
 
-          <!-- Desglose numérico -->
           <div class="space-y-2.5 text-sm">
             <div class="flex items-center justify-between text-slate-300">
               <span class="flex items-center gap-2">
@@ -266,13 +260,12 @@
             <div class="flex items-center justify-between text-slate-300">
               <span class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-                Insumos Extras (argollas, cajas, etc.)
+                Insumos Extras (vasos, argollas, cajas)
               </span>
               <span id="cost-extras" class="font-semibold text-white">$0</span>
             </div>
           </div>
 
-          <!-- Piso mínimo sin pérdida -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
             <div>
               <div class="text-xs font-semibold text-slate-300">Costo Total Real (Piso mínimo)</div>
@@ -281,7 +274,6 @@
             <div id="cost-total-real" class="text-lg font-extrabold text-amber-300">$0</div>
           </div>
 
-          <!-- Precio Sugerido Destacado -->
           <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-baseline justify-between gap-2">
               <div>
@@ -291,7 +283,6 @@
               <div id="price-suggested" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">$0</div>
             </div>
 
-            <!-- Barra visual proporcional Costo vs Ganancia -->
             <div class="space-y-1.5 pt-1">
               <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden flex p-0.5 border border-slate-800">
                 <div id="bar-cost" class="bg-amber-400 h-full rounded-l-full transition-all duration-300" style="width: 50%"></div>
@@ -304,7 +295,6 @@
             </div>
           </div>
 
-          <!-- Acciones rápidas: WhatsApp y Guardar en Catálogo -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <button id="btn-copy-whatsapp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -325,7 +315,7 @@
       </div>
     </div>
 
-    <!-- Sección Inferior: Meta de Recuperación de Inversión + Catálogo Guardado -->
+    <!-- Sección Inferior -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
       <!-- Simulador de Recuperación de Inversión (7 cols) -->
@@ -345,7 +335,6 @@
           </span>
         </div>
 
-        <!-- Inputs editables de inversión -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
             <label for="roi-total-investment" class="block text-[11px] font-medium text-slate-400 mb-1">Inversión Total (CLP)</label>
@@ -369,12 +358,10 @@
           </div>
         </div>
 
-        <!-- Barra de progreso inversión -->
         <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
           <div id="roi-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300" style="width: 16.3%"></div>
         </div>
 
-        <!-- Proyección con el producto actual -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="text-xs text-slate-400">Unidades necesarias (usando ganancia neta)</div>
@@ -392,17 +379,24 @@
       <!-- Catálogo / Historial Local (5 cols) -->
       <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
         <div>
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-base font-bold text-white">Catálogo Guardado</h2>
               <p class="text-xs text-slate-400">Tus productos cotizados en este navegador.</p>
             </div>
-            <span id="catalog-count" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-300">0</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-export-catalog" type="button" title="Descargar respaldo JSON" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                Respaldar
+              </button>
+              <label for="input-import-catalog" title="Cargar respaldo JSON" class="cursor-pointer px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                Importar
+              </label>
+              <input id="input-import-catalog" type="file" accept=".json" class="hidden" />
+              <span id="catalog-count" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+            </div>
           </div>
 
-          <div id="catalog-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-            <!-- Renderizado dinámico -->
-          </div>
+          <div id="catalog-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
         </div>
       </section>
 
@@ -415,6 +409,13 @@
     // ESTADO Y CONFIGURACIÓN INICIAL (localStorage)
     // ==========================================
     const STORAGE_KEYS = {
+      SETTINGS: 'mockamaker3d_settings_v1',
+      ROI: 'mockamaker3d_roi_v1',
+      CATALOG: 'mockamaker3d_catalog_v1',
+      CURRENT: 'mockamaker3d_current_v1'
+    };
+
+    const LEGACY_KEYS = {
       SETTINGS: 'enchufe3d_settings_v1',
       ROI: 'enchufe3d_roi_v1',
       CATALOG: 'enchufe3d_catalog_v1'
@@ -433,7 +434,6 @@
       recovered: 66000
     };
 
-    // Presets reales del taller ENCHUFE
     const PRESETS = {
       golden: {
         name: 'Perrito Golden Retriever 8 cm',
@@ -458,31 +458,71 @@
       }
     };
 
-    let settings = loadJSON(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-    let roi = loadJSON(STORAGE_KEYS.ROI, DEFAULT_ROI);
-    let catalog = loadJSON(STORAGE_KEYS.CATALOG, []);
-    let currentProject = JSON.parse(JSON.stringify(PRESETS.kit));
-
-    // ==========================================
-    // UTILIDADES DE FORMATO Y PERSISTENCIA
-    // ==========================================
-    function loadJSON(key, fallback) {
+    // Comprobar si localStorage está disponible
+    function isStorageAvailable() {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+        const testKey = '__test_ls__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
       } catch (e) {
-        return fallback;
+        return false;
+      }
+    }
+
+    const storageEnabled = isStorageAvailable();
+
+    function loadJSON(key, fallback, legacyKey = null) {
+      if (!storageEnabled) return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+      try {
+        let raw = localStorage.getItem(key);
+        if (!raw && legacyKey) {
+          raw = localStorage.getItem(legacyKey);
+          if (raw) localStorage.setItem(key, raw);
+        }
+        if (!raw) return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(fallback)) {
+          if (Array.isArray(parsed)) return parsed;
+          if (parsed && typeof parsed === 'object') return Object.values(parsed);
+          return [...fallback];
+        }
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+          ? { ...fallback, ...parsed }
+          : { ...fallback };
+      } catch (e) {
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
       }
     }
 
     function saveJSON(key, value) {
+      if (!storageEnabled) return false;
       try {
         localStorage.setItem(key, JSON.stringify(value));
+        return true;
       } catch (e) {
         console.warn('No se pudo guardar en localStorage:', e);
+        return false;
       }
     }
 
+    let settings = loadJSON(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS, LEGACY_KEYS.SETTINGS);
+    let roi = loadJSON(STORAGE_KEYS.ROI, DEFAULT_ROI, LEGACY_KEYS.ROI);
+    let catalog = loadJSON(STORAGE_KEYS.CATALOG, [], LEGACY_KEYS.CATALOG);
+    let currentProject = loadJSON(STORAGE_KEYS.CURRENT, JSON.parse(JSON.stringify(PRESETS.kit)));
+
+    if (!Array.isArray(currentProject.parts) || currentProject.parts.length === 0) {
+      currentProject = JSON.parse(JSON.stringify(PRESETS.kit));
+    }
+
+    function saveCurrentProject() {
+      saveJSON(STORAGE_KEYS.CURRENT, currentProject);
+    }
+
+    // ==========================================
+    // UTILIDADES DE FORMATO Y NOTIFICACIONES
+    // ==========================================
     function formatCLP(amount) {
       const rounded = Math.round(amount || 0);
       return '$' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -494,10 +534,18 @@
     }
 
     let toastTimeout = null;
-    function showToast(message) {
+    function showToast(message, isError = false) {
       const toast = document.getElementById('toast');
+      const box = document.getElementById('toast-box');
       const msgEl = document.getElementById('toast-message');
       msgEl.textContent = message;
+
+      if (isError) {
+        box.className = 'flex items-center gap-2.5 bg-rose-600 text-white px-4 py-3 rounded-xl shadow-2xl border border-rose-400/30 text-sm font-medium';
+      } else {
+        box.className = 'flex items-center gap-2.5 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl shadow-emerald-950/60 border border-emerald-400/30 text-sm font-medium';
+      }
+
       toast.classList.remove('hidden');
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
@@ -506,7 +554,7 @@
       toastTimeout = setTimeout(() => {
         toast.classList.add('translate-y-2', 'opacity-0');
         setTimeout(() => toast.classList.add('hidden'), 300);
-      }, 2600);
+      }, 2800);
     }
 
     // ==========================================
@@ -567,7 +615,6 @@
         container.appendChild(card);
       });
 
-      // Listeners de inputs por pieza
       container.querySelectorAll('input').forEach(input => {
         input.addEventListener('input', (e) => {
           const idx = parseInt(e.target.dataset.idx, 10);
@@ -578,14 +625,15 @@
             currentProject.parts[idx][field] = Math.max(0, parseFloat(e.target.value) || 0);
             recalculateAll();
           }
+          saveCurrentProject();
         });
       });
 
-      // Listeners de eliminar pieza
       container.querySelectorAll('[data-remove]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const idx = parseInt(e.currentTarget.dataset.remove, 10);
           currentProject.parts.splice(idx, 1);
+          saveCurrentProject();
           renderParts();
           recalculateAll();
         });
@@ -652,24 +700,20 @@
     function recalculateAll() {
       const t = getTotals();
 
-      // Actualizar indicador de costo por gramo y badge multiplicador
       document.getElementById('display-cost-per-gram').textContent = `$${t.costPerGram.toFixed(1).replace('.0', '')}/g`;
       document.getElementById('display-multiplier-badge').textContent = `${Number(settings.multiplier).toFixed(1)}x`;
 
-      // Resumen superior tarjeta derecha
       const h = Math.floor(t.totalPrintMinutes / 60);
       const m = Math.round(t.totalPrintMinutes % 60);
       document.getElementById('summary-total-grams').textContent = `${Math.round(t.totalGrams * 10) / 10} g`;
       document.getElementById('summary-total-time').textContent = `${h}h ${m}m`;
 
-      // Desglose de costos
       document.getElementById('cost-material').textContent = formatCLP(t.materialCost);
       document.getElementById('cost-machine').textContent = formatCLP(t.machineCost);
       document.getElementById('cost-labor').textContent = formatCLP(t.laborCost);
       document.getElementById('cost-extras').textContent = formatCLP(t.totalExtras);
       document.getElementById('cost-total-real').textContent = formatCLP(t.totalRealCost);
 
-      // Precio sugerido y barra visual
       document.getElementById('price-suggested').textContent = formatCLP(t.suggestedPrice);
       document.getElementById('net-profit').textContent = formatCLP(t.netProfit);
       document.getElementById('pct-cost').textContent = `${t.costPct}%`;
@@ -677,7 +721,6 @@
       document.getElementById('bar-cost').style.width = `${t.costPct}%`;
       document.getElementById('bar-profit').style.width = `${t.profitPct}%`;
 
-      // Actualizar Meta de Recuperación de Inversión (ROI)
       updateROI(t);
     }
 
@@ -732,13 +775,14 @@
 
       listEl.innerHTML = '';
       catalog.forEach((item, idx) => {
+        const partsCount = item.project && Array.isArray(item.project.parts) ? item.project.parts.length : 1;
         const row = document.createElement('div');
         row.className = 'bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 hover:border-slate-700 transition';
         row.innerHTML = `
           <div class="min-w-0 flex-1">
             <div class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">
-              Costo: <span class="text-amber-300">${formatCLP(item.cost)}</span> · Venta: <strong class="text-emerald-400">${formatCLP(item.price)}</strong>
+              Costo: <span class="text-amber-300">${formatCLP(item.cost)}</span> · Venta: <strong class="text-emerald-400">${formatCLP(item.price)}</strong> · <span class="text-slate-500">${partsCount} pza(s)</span>
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -762,6 +806,7 @@
           if (item && item.project) {
             currentProject = JSON.parse(JSON.stringify(item.project));
             document.getElementById('project-name').value = currentProject.name;
+            saveCurrentProject();
             renderParts();
             recalculateAll();
             showToast(`Cargado: ${currentProject.name}`);
@@ -773,9 +818,7 @@
         btn.addEventListener('click', (e) => {
           const idx = parseInt(e.currentTarget.dataset.delCat, 10);
           catalog.splice(idx, 1);
-          try {
-            localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
-          } catch (err) {}
+          saveJSON(STORAGE_KEYS.CATALOG, catalog);
           renderCatalog();
           showToast('Producto eliminado del catálogo');
         });
@@ -783,9 +826,19 @@
     }
 
     // ==========================================
-    // COPIAR COTIZACIÓN WHATSAPP (document.execCommand fallback)
+    // COPIAR COTIZACIÓN WHATSAPP
     // ==========================================
     function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('¡Cotización copiada para WhatsApp!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -796,7 +849,7 @@
         document.execCommand('copy');
         showToast('¡Cotización copiada para WhatsApp!');
       } catch (err) {
-        showToast('No se pudo copiar automáticamente');
+        showToast('No se pudo copiar automáticamente', true);
       }
       document.body.removeChild(textarea);
     }
@@ -813,21 +866,23 @@
 
       document.getElementById('roi-total-investment').value = roi.totalInvestment;
       document.getElementById('roi-recovered').value = roi.recovered;
+      document.getElementById('project-name').value = currentProject.name || '';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (!storageEnabled) {
+        document.getElementById('storage-warning').classList.remove('hidden');
+      }
+
       syncSettingsInputs();
       renderParts();
       recalculateAll();
       renderCatalog();
 
-      // Toggle panel de tarifas
       document.getElementById('btn-toggle-settings').addEventListener('click', () => {
-        const panel = document.getElementById('settings-panel');
-        panel.classList.toggle('hidden');
+        document.getElementById('settings-panel').classList.toggle('hidden');
       });
 
-      // Restaurar tarifas por defecto
       document.getElementById('btn-reset-settings').addEventListener('click', () => {
         settings = { ...DEFAULT_SETTINGS };
         saveJSON(STORAGE_KEYS.SETTINGS, settings);
@@ -836,7 +891,6 @@
         showToast('Tarifas restauradas por defecto');
       });
 
-      // Escuchar cambios en configuración
       const bindSetting = (id, key, isFloat = false) => {
         document.getElementById(id).addEventListener('input', (e) => {
           const val = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
@@ -852,7 +906,6 @@
       bindSetting('cfg-multiplier', 'multiplier', true);
       bindSetting('cfg-rounding', 'rounding');
 
-      // Botones rápidos de multiplicador
       document.querySelectorAll('.mult-preset').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const mult = parseFloat(e.currentTarget.dataset.mult);
@@ -863,12 +916,11 @@
         });
       });
 
-      // Nombre del proyecto
       document.getElementById('project-name').addEventListener('input', (e) => {
         currentProject.name = e.target.value;
+        saveCurrentProject();
       });
 
-      // Agregar nueva pieza
       document.getElementById('btn-add-part').addEventListener('click', () => {
         currentProject.parts.push({
           id: Date.now(),
@@ -879,28 +931,29 @@
           laborMinutes: 5,
           extraCost: 0
         });
+        saveCurrentProject();
         renderParts();
         recalculateAll();
       });
 
-      // Limpiar proyecto
       document.getElementById('btn-clear-project').addEventListener('click', () => {
         currentProject = {
           name: 'Nuevo Producto 3D',
           parts: [{ id: Date.now(), name: 'Pieza Principal', grams: 0, hours: 0, minutes: 0, laborMinutes: 0, extraCost: 0 }]
         };
         document.getElementById('project-name').value = currentProject.name;
+        saveCurrentProject();
         renderParts();
         recalculateAll();
       });
 
-      // Presets rápidos
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const key = e.currentTarget.dataset.preset;
           if (PRESETS[key]) {
             currentProject = JSON.parse(JSON.stringify(PRESETS[key]));
             document.getElementById('project-name').value = currentProject.name;
+            saveCurrentProject();
             renderParts();
             recalculateAll();
             showToast(`Preset cargado: ${currentProject.name}`);
@@ -908,7 +961,6 @@
         });
       });
 
-      // ROI inputs
       document.getElementById('roi-total-investment').addEventListener('input', (e) => {
         roi.totalInvestment = Math.max(0, parseInt(e.target.value, 10) || 0);
         saveJSON(STORAGE_KEYS.ROI, roi);
@@ -921,7 +973,6 @@
         recalculateAll();
       });
 
-      // Copiar cotización WhatsApp
       document.getElementById('btn-copy-whatsapp').addEventListener('click', () => {
         const t = getTotals();
         const title = (document.getElementById('project-name').value || 'Producto Impreso en 3D').trim();
@@ -930,7 +981,7 @@
         const timeText = h > 0 ? `${h} h ${m} min` : `${m} min`;
 
         const lines = [
-          `✨ *ENCHUFE 3D — Cotización* ✨`,
+          `✨ *MOCKA MAKER 3D — Cotización* ✨`,
           ``,
           `📦 *Producto:* ${title}`,
           `🛠️ *Fabricación:* Impresión 3D personalizada (acabado limpio y listo para entrega)`,
@@ -943,7 +994,6 @@
         copyTextSafe(lines.join('\n'));
       });
 
-      // Guardar en catálogo local
       document.getElementById('btn-save-catalog').addEventListener('click', () => {
         const t = getTotals();
         const name = (document.getElementById('project-name').value || 'Producto sin nombre').trim();
@@ -957,12 +1007,73 @@
           project: JSON.parse(JSON.stringify(currentProject))
         };
 
-        catalog.unshift(entry);
-        try {
-          localStorage.setItem(STORAGE_KEYS.CATALOG, JSON.stringify(catalog));
-        } catch (err) {}
+        // Si ya existe un producto con el mismo nombre exacto, actualizarlo en vez de duplicarlo
+        const existingIdx = catalog.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+        if (existingIdx !== -1) {
+          catalog[existingIdx] = entry;
+        } else {
+          catalog.unshift(entry);
+        }
+
+        const saved = saveJSON(STORAGE_KEYS.CATALOG, catalog);
         renderCatalog();
-        showToast('Guardado en tu catálogo local');
+
+        if (saved) {
+          showToast(existingIdx !== -1 ? 'Producto actualizado en el catálogo' : 'Guardado en tu catálogo local');
+        } else {
+          showToast('No se pudo guardar en este navegador. Usa el botón Respaldar.', true);
+        }
+      });
+
+      // Exportar catálogo a archivo JSON
+      document.getElementById('btn-export-catalog').addEventListener('click', () => {
+        const backup = {
+          brand: 'Mocka Maker 3D',
+          exportedAt: new Date().toISOString(),
+          settings,
+          roi,
+          catalog
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `catalogo-mockamaker3d-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo descargado');
+      });
+
+      // Importar catálogo desde JSON
+      document.getElementById('input-import-catalog').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.catalog)) {
+              catalog = data.catalog;
+              saveJSON(STORAGE_KEYS.CATALOG, catalog);
+              renderCatalog();
+            }
+            if (data.settings) {
+              settings = { ...DEFAULT_SETTINGS, ...data.settings };
+              saveJSON(STORAGE_KEYS.SETTINGS, settings);
+            }
+            if (data.roi) {
+              roi = { ...DEFAULT_ROI, ...data.roi };
+              saveJSON(STORAGE_KEYS.ROI, roi);
+            }
+            syncSettingsInputs();
+            recalculateAll();
+            showToast('Catálogo restaurado correctamente');
+          } catch (err) {
+            showToast('Archivo de respaldo inválido', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
       });
     });
   </script>
